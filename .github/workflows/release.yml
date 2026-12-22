@@ -1,0 +1,80 @@
+name: Release Windows x64
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Test and build Windows x64
+        shell: pwsh
+        run: |
+          $manifest = 'rust-worker/Cargo.toml'
+          $target = 'x86_64-pc-windows-msvc'
+          $metadata = cargo metadata --locked --no-deps --format-version 1 --manifest-path $manifest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $package = ($metadata | ConvertFrom-Json).packages | Where-Object name -EQ 'agar-io-bot-swarm'
+          if ($env:GITHUB_REF_NAME -ne "v$($package.version)") {
+            throw "Release tag must match Cargo version $($package.version)."
+          }
+          rustup target add $target
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked --target $target --manifest-path $manifest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo build --release --locked --target $target --manifest-path $manifest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Package zip and checksum
+        shell: pwsh
+        run: |
+          $staging = 'dist/staging'
+          New-Item -ItemType Directory -Force $staging | Out-Null
+          Copy-Item 'rust-worker/target/x86_64-pc-windows-msvc/release/agar-io-bot-swarm.exe' $staging
+          Copy-Item 'LICENSE' $staging
+          Copy-Item 'THIRD_PARTY_NOTICES.md' $staging
+          $zipName = "agar-io-bot-swarm-$env:GITHUB_REF_NAME-windows-x64.zip"
+          $zip = "dist/$zipName"
+          Compress-Archive -Path "$staging/*" -DestinationPath $zip -Force
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $zipName" | Set-Content -Path "$zip.sha256" -Encoding ascii -NoNewline
+          Remove-Item -Recurse -Force $staging
+
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: agar-io-bot-swarm-windows-x64
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download release artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: agar-io-bot-swarm-windows-x64
+          path: dist
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.zip.sha256 \
+            --verify-tag \
+            --title "agar-io-bot-swarm $GITHUB_REF_NAME" \
+            --notes "Free Agar.io feeder bots in one Windows executable. Autonomous bot swarm with autofeed and a local dashboard. Windows x64 executable with LICENSE and THIRD_PARTY_NOTICES.md in the zip. SHA-256 checksum is in the .sha256 file. Commit: $GITHUB_SHA"

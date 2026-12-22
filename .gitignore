@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+rust-worker/target/
+
+# Runtime output
+artifacts/
+*.exe
+*.log
+*.jsonl
+
+# Local reference tools, captured fixtures, and experimental material
+/docs/
+/scripts/
+/vendor/
+/package.json
+/package-lock.json
+/requirements.txt
+/rust-worker/README.md
+/rust-worker/tests/apos_parity.rs
+/rust-worker/tests/local_capture.rs
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Editors / operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local secrets and environment
+.env
+.env.*

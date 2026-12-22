@@ -1,0 +1,21 @@
+[package]
+name = "agar-io-bot-swarm"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+description = "Free Agar.io feeder bots in one Windows executable, autonomous bot swarm with a local dashboard"
+default-run = "agar-io-bot-swarm"
+autobins = false
+
+[[bin]]
+name = "agar-io-bot-swarm"
+path = "src/bin/agar-io-bot-swarm.rs"
+
+[dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "sync", "io-util"] }
+tokio-tungstenite = { version = "0.26", features = ["native-tls"] }
+futures-util = "0.3"
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["native-tls"] }
+chrono = { version = "0.4", features = ["clock"] }

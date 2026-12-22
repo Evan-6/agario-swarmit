@@ -1,0 +1,1222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agar-io-bot-swarm V1.0</title>
+<style>
+:root{
+  --bg:#060a12;
+  --panel:rgba(12,20,33,.92);
+  --panel-2:rgba(15,26,43,.82);
+  --line:#1b2d44;
+  --line-soft:rgba(39,64,94,.62);
+  --text:#e9f2ff;
+  --muted:#8095b0;
+  --dim:#526982;
+  --cyan:#39d5ff;
+  --lime:#a6ff5f;
+  --amber:#ffc857;
+  --red:#ff6370;
+  --green:#54f29a;
+  --violet:#b992ff;
+  --pink:#ff7ab6;
+  --mono:Consolas,"Cascadia Mono","SFMono-Regular",Menlo,monospace;
+  --sans:"Segoe UI","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:
+    radial-gradient(1100px 620px at 8% -10%,rgba(32,122,181,.24),transparent 60%),
+    radial-gradient(900px 560px at 96% 0%,rgba(132,83,255,.15),transparent 62%),
+    linear-gradient(180deg,#07101c 0%,#050910 100%);
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:13px;
+  overflow:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(rgba(74,127,180,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(74,127,180,.055) 1px,transparent 1px);
+  background-size:32px 32px;
+  mask-image:linear-gradient(180deg,#000,transparent 78%);
+}
+.app{
+  position:relative;height:100%;max-width:1900px;margin:0 auto;
+  padding:14px 18px 10px;display:flex;flex-direction:column;gap:11px;min-height:0;
+}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;flex:0 0 auto;min-width:0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{
+  width:40px;height:40px;flex:0 0 40px;border-radius:12px;position:relative;
+  background:linear-gradient(145deg,#0e2c46,#0a1524);border:1px solid #245174;
+  box-shadow:0 0 26px rgba(57,213,255,.2),inset 0 0 18px rgba(57,213,255,.08);
+}
+.logo i{position:absolute;border-radius:50%;display:block}
+.logo i:nth-child(1){width:15px;height:15px;left:6px;top:13px;background:var(--cyan);box-shadow:0 0 12px rgba(57,213,255,.85)}
+.logo i:nth-child(2){width:9px;height:9px;right:7px;top:7px;background:var(--lime);box-shadow:0 0 10px rgba(166,255,95,.75)}
+.logo i:nth-child(3){width:7px;height:7px;right:10px;bottom:8px;background:var(--pink);box-shadow:0 0 9px rgba(255,122,182,.75)}
+.brand h1{margin:0;font-size:16px;letter-spacing:.14em;font-weight:800;line-height:1.15;white-space:nowrap}
+.brand h1 em{font-style:normal;color:var(--cyan);text-shadow:0 0 14px rgba(57,213,255,.45)}
+.brand h1 span{font-weight:500;color:#93aac5;letter-spacing:.18em;font-size:11px;margin-left:5px}
+.brand p{margin:4px 0 0;color:var(--dim);font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;white-space:nowrap}
+.top-meta{display:flex;align-items:center;gap:16px;min-width:0}
+.meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.meta span{font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;color:var(--dim)}
+.meta strong{font-family:var(--mono);font-size:13px;color:#d9e9fb;font-weight:600;white-space:nowrap}
+.meta.endpoint{max-width:290px}
+.meta.endpoint strong{overflow:hidden;text-overflow:ellipsis;color:#9cb5cf;font-size:10.5px;font-weight:500}
+.live-pill{
+  display:flex;align-items:center;gap:7px;padding:6px 10px;border-radius:999px;
+  border:1px solid rgba(84,242,154,.32);background:rgba(28,88,62,.24);color:#a6ffd0;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;white-space:nowrap;
+}
+.live-pill i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 1.6s ease-in-out infinite}
+.live-pill.off{border-color:rgba(255,99,112,.4);background:rgba(94,28,40,.28);color:#ffb2b9}
+.live-pill.off i{background:var(--red);box-shadow:0 0 10px var(--red);animation:none}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;flex:0 0 auto}
+.stat{
+  position:relative;overflow:hidden;padding:10px 13px 9px;border-radius:13px;
+  border:1px solid var(--line);background:linear-gradient(150deg,rgba(16,30,49,.9),rgba(9,16,28,.84));
+  box-shadow:0 10px 26px -20px rgba(0,0,0,.9);
+}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--ac,var(--cyan));box-shadow:0 0 14px var(--ac,var(--cyan));opacity:.9}
+.stat .label{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.06em}
+.stat strong{display:block;margin-top:3px;font-family:var(--mono);font-size:23px;line-height:1.1;letter-spacing:-.02em;color:#f2f8ff;font-weight:700;white-space:nowrap}
+.stat small{display:block;margin-top:3px;color:var(--dim);font-size:9.5px;letter-spacing:.04em}
+.layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 458px;gap:12px}
+.panel{
+  min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden;border-radius:16px;
+  border:1px solid var(--line);background:linear-gradient(155deg,rgba(13,23,39,.93),rgba(8,14,25,.93));
+  box-shadow:0 22px 50px -34px #000,inset 0 1px 0 rgba(124,178,235,.05);
+}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:11px 14px 9px;flex:0 0 auto;min-width:0}
+.panel-head h2{margin:0;font-size:12.5px;letter-spacing:.13em;font-weight:700;color:#dbeaff;white-space:nowrap}
+.panel-head h2 .hint{font-family:var(--mono);font-size:8.5px;letter-spacing:.15em;color:var(--dim);margin-left:5px;font-weight:500}
+.panel-head p{margin:4px 0 0;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.map-panel .panel-head>div:first-child{min-width:0}
+.map-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;flex:0 0 auto}
+.seg{display:flex;border:1px solid var(--line-soft);border-radius:9px;overflow:hidden;background:rgba(7,13,23,.7)}
+.seg button{
+  appearance:none;border:0;background:transparent;color:#8fa7c2;padding:5px 9px;font:inherit;font-size:10.5px;cursor:pointer;
+  border-right:1px solid var(--line-soft);transition:background .15s,color .15s;white-space:nowrap;
+}
+.seg button:last-child{border-right:0}
+.seg button:hover{color:#e7f4ff;background:rgba(57,213,255,.08)}
+.seg button.active{color:#07131d;background:linear-gradient(180deg,#63e1ff,#2bc2ec);font-weight:700}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.chk{display:flex;align-items:center;gap:4px;font-size:10.5px;color:#91a9c4;cursor:pointer;user-select:none;white-space:nowrap}
+.chk input{accent-color:var(--cyan);width:12px;height:12px;margin:0}
+.canvas-wrap{position:relative;flex:1;min-height:0;margin:0 10px;border-radius:12px;overflow:hidden;background:#070d17;border:1px solid #13243a}
+#map{display:block;width:100%;height:100%;cursor:crosshair}
+.map-empty{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;
+  color:#7f97b3;font-size:12px;letter-spacing:.05em;background:radial-gradient(circle at 50% 45%,rgba(21,46,72,.55),rgba(7,13,23,.94));
+}
+.map-empty[hidden]{display:none}
+.map-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px 9px;flex:0 0 auto;min-width:0}
+.legend{display:flex;align-items:center;gap:11px;flex-wrap:wrap;color:#8ea6c1;font-size:9.5px;min-width:0}
+.legend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+.legend i.own{background:var(--cyan);box-shadow:0 0 8px rgba(57,213,255,.8)}
+.legend i.player{background:rgba(255,99,112,.35);border:1px solid var(--red)}
+.legend i.virus{background:rgba(84,242,154,.28);border:1px solid var(--green)}
+.legend i.eject{background:rgba(255,200,87,.38);border:1px solid var(--amber)}
+.legend i.food{background:#63e3ff;width:4px;height:4px;flex-basis:4px}
+.legend i.view{border:1px dashed #6d8eb2;border-radius:1px;background:transparent}
+.map-readout{font-family:var(--mono);font-size:9px;color:#526b87;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.roster-panel .panel-head{padding-bottom:7px}
+.feed-control,.launch-form{display:flex;align-items:center;flex-wrap:wrap;gap:6px;color:var(--muted);font-size:10.5px}
+.feed-control{padding:0 12px 8px}
+.launch-form{padding:8px 12px;border:1px solid var(--line-soft);border-radius:10px}
+.feed-control[hidden],.launch-form[hidden]{display:none}
+.feed-control select,.feed-control input[type=text],.feed-control button,.launch-form input,.launch-form button{
+  font:inherit;color:#d9ecff;background:#0b1625;border:1px solid var(--line-soft);border-radius:6px;padding:4px 6px;
+}
+.feed-control input[type=text]{width:140px;max-width:100%}
+.launch-form input[type=url]{flex:1;min-width:120px}
+.launch-form input[type=number]{width:80px}
+.feed-control :disabled,.launch-form :disabled{opacity:.5}
+.feed-feedback{color:#9cb5cf}
+.roster-head,.agent-row{
+  display:grid;grid-template-columns:minmax(120px,1.7fr) 58px 50px 66px 38px 40px;gap:6px;align-items:center;
+}
+.roster-head{padding:0 16px 5px;font-family:var(--mono);font-size:8px;letter-spacing:.12em;color:var(--dim);flex:0 0 auto}
+.roster-head span:nth-child(n+2){text-align:right}
+.roster-head span:nth-child(4){text-align:center}
+.roster{flex:1;min-height:0;overflow-y:auto;padding:0 8px 6px;display:flex;flex-direction:column;gap:5px;scrollbar-width:thin;scrollbar-color:#29425f transparent}
+.roster::-webkit-scrollbar{width:7px}
+.roster::-webkit-scrollbar-thumb{background:#233a55;border-radius:10px}
+.agent-row{
+  position:relative;flex:0 0 auto;padding:6px 8px 7px;border-radius:9px;border:1px solid rgba(35,56,83,.72);
+  background:linear-gradient(100deg,rgba(17,30,48,.82),rgba(11,19,32,.78));cursor:pointer;overflow:hidden;
+  transition:border-color .14s,background .14s,box-shadow .14s;
+}
+.agent-row:hover{border-color:rgba(86,142,194,.72);background:linear-gradient(100deg,rgba(22,39,61,.9),rgba(12,22,37,.85))}
+.agent-row.selected{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac),0 0 18px -8px var(--ac);background:linear-gradient(100deg,rgba(22,42,66,.95),rgba(12,23,39,.88))}
+.agent-row.offline{opacity:.55}
+.agent-row.dead .mass{color:#8193a8}
+.agent-row .who{display:flex;align-items:center;gap:6px;min-width:0}
+.adot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--ac);box-shadow:0 0 9px var(--ac)}
+.aid{font-family:var(--mono);font-weight:700;font-size:11.5px;color:#edf6ff;flex:0 0 auto}
+.aname{font-size:11.5px;color:#91a9c3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mass{font-family:var(--mono);font-size:15px;font-weight:700;text-align:right;color:#f3f9ff;line-height:1.1;letter-spacing:-.02em}
+.agent-row.reached .mass{color:var(--lime);text-shadow:0 0 12px rgba(166,255,95,.28)}
+.peak{font-family:var(--mono);font-size:10.5px;color:#8298b2;text-align:right}
+.num{font-family:var(--mono);font-size:11px;color:#a9bfd7;text-align:right}
+.state{
+  justify-self:center;display:inline-block;min-width:46px;text-align:center;padding:2px 6px;border-radius:999px;
+  font-size:9.5px;font-weight:600;letter-spacing:.03em;white-space:nowrap;border:1px solid rgba(124,160,198,.28);
+  color:#a7c2dd;background:rgba(69,105,143,.16);
+}
+.state[data-state="hunt"],.state[data-state="split"],.state[data-state="pop"]{color:#ffc0a0;border-color:rgba(255,136,86,.36);background:rgba(138,57,27,.22)}
+.state[data-state="flee"],.state[data-state="escape"]{color:#ffb1b9;border-color:rgba(255,99,112,.4);background:rgba(122,29,42,.25)}
+.state[data-state="feed"],.state[data-state="pour"]{color:#ffe08a;border-color:rgba(255,200,87,.38);background:rgba(122,85,20,.23)}
+.state[data-state="lure"],.state[data-state="hide"],.state[data-state="stage"],.state[data-state="bait"]{color:#d8c5ff;border-color:rgba(185,146,255,.36);background:rgba(77,51,131,.25)}
+.state[data-state="roam"]{color:#a8e9ff;border-color:rgba(57,213,255,.32);background:rgba(24,91,120,.22)}
+.state[data-state="main"]{color:#07131d;border-color:rgba(255,224,138,.9);background:linear-gradient(180deg,#ffe08a,#ffc857);font-weight:800}
+.state[data-state="grow"]{color:#a8e9ff;border-color:rgba(57,213,255,.32);background:rgba(24,91,120,.22)}
+.state[data-state="consolidate"]{color:#d8c5ff;border-color:rgba(185,146,255,.36);background:rgba(77,51,131,.25)}
+.state[data-state="approach"]{color:#bfe6ff;border-color:rgba(96,165,250,.4);background:rgba(30,64,122,.28)}
+.state[data-state="deliver"]{color:#07131d;border-color:rgba(166,255,95,.9);background:linear-gradient(180deg,#b8ff7d,#8de84d);font-weight:800;box-shadow:0 0 12px -3px rgba(166,255,95,.65)}
+.state[data-state="spent"]{color:#8b9bb0;border-color:rgba(120,140,165,.3);background:rgba(60,75,95,.22)}
+.state[data-state="respawn"],.state[data-state="offline"]{color:#ffb1b9;border-color:rgba(255,99,112,.4);background:rgba(122,29,42,.25)}
+.row-progress{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.035)}
+.row-progress i{display:block;height:100%;width:0;background:var(--ac);box-shadow:0 0 8px var(--ac);transition:width .25s linear}
+.agent-row.reached .row-progress i{background:var(--lime);box-shadow:0 0 8px var(--lime)}
+.selected-strip{
+  flex:0 0 auto;margin:0 10px 9px;padding:7px 9px;border-radius:8px;border:1px solid rgba(37,59,88,.7);
+  background:rgba(7,13,23,.62);color:#839bb7;font-size:10px;line-height:1.45;overflow:hidden;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word;
+}
+.selected-strip b{color:#d9ecff;font-weight:600;font-family:var(--mono)}
+.selected-strip .sep{color:#3f5874;margin:0 5px}
+.selected-strip .bad{color:#ff9aa4}
+.empty-roster{padding:30px 10px;text-align:center;color:#607894;font-size:12px}
+.footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto;color:#405a76;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;padding:0 3px}
+.footer .dotsep{margin:0 6px;color:#2e4560}
+@media (max-width:1180px){
+  .layout{grid-template-columns:minmax(0,1fr) 408px}
+  .roster-head,.agent-row{grid-template-columns:minmax(104px,1.6fr) 54px 46px 62px 34px 36px;gap:4px}
+  .top-meta{gap:11px}
+  .meta.endpoint{max-width:190px}
+}
+@media (max-width:980px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100%}
+  .layout{grid-template-columns:1fr;flex:none}
+  .map-panel{height:520px}
+  .roster-panel{min-height:360px;max-height:620px}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .meta.endpoint{display:none}
+}
+@media (max-width:640px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .brand h1 span{display:none}
+  .top-meta .meta:not(.endpoint){display:none}
+  .map-controls{justify-content:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo"><i></i><i></i><i></i></div>
+      <div>
+        <h1>agar-io-bot-swarm <em>V1.0</em></h1>
+        <p>Rust swarm dashboard</p>
+      </div>
+    </div>
+    <div class="top-meta">
+      <div class="live-pill" id="livePill"><i></i><span id="liveText">Connecting…</span></div>
+      <div class="meta"><span>UPTIME</span><strong id="uptime">00:00</strong></div>
+      <div class="meta"><span>GOAL MASS</span><strong id="goalMass">300</strong></div>
+      <div class="meta endpoint"><span>ENDPOINT</span><strong id="endpoint">—</strong></div>
+    </div>
+  </header>
+
+  <form id="launchForm" class="launch-form" hidden>
+    <label for="arenaUrl">WebSocket URL</label>
+    <input id="arenaUrl" type="url" placeholder="wss://host/path" maxlength="4096" required>
+    <label for="botCount">Bot count</label>
+    <input id="botCount" type="number" min="1" max="__MAX_BOT_COUNT__" step="1" required>
+    <button id="startRun" type="submit" disabled>Start</button>
+    <button id="stopRun" type="button" disabled>Stop</button>
+    <span id="runFeedback" role="status"></span>
+  </form>
+
+  <section class="stats" aria-label="Swarm summary">
+    <div class="stat" style="--ac:var(--cyan)"><span class="label">Connected / total</span><strong id="statConnected">0 / 0</strong><small>WebSocket agents</small></div>
+    <div class="stat" style="--ac:var(--green)"><span class="label">Alive / total</span><strong id="statAlive">0 / 0</strong><small>alive agents</small></div>
+    <div class="stat" style="--ac:var(--violet)"><span class="label">Total mass</span><strong id="statMass">0</strong><small>sum of current mass</small></div>
+    <div class="stat" style="--ac:var(--amber)"><span class="label">Highest score</span><strong id="statBest">0</strong><small>best peak score</small></div>
+    <div class="stat" style="--ac:var(--pink)"><span class="label">Eject / Split</span><strong id="statActions">0 / 0</strong><small>sent commands</small></div>
+  </section>
+
+  <main class="layout">
+    <section class="panel map-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Map</h2>
+          <p id="mapSub">Waiting for swarm data…</p>
+        </div>
+        <div class="map-controls">
+          <div class="seg" role="group" aria-label="Map mode">
+            <button id="btnGlobal" class="active" type="button">World map</button>
+            <button id="btnFollow" type="button" disabled>Follow selection</button>
+          </div>
+          <label class="chk" title="Show food"><input type="checkbox" id="showFood" checked><span>Food</span></label>
+          <label class="chk" title="Show other players"><input type="checkbox" id="showPlayers" checked><span>Players</span></label>
+          <label class="chk" title="Show bot viewports"><input type="checkbox" id="showView" checked><span>Viewports</span></label>
+        </div>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="map"></canvas>
+        <div class="map-empty" id="mapEmpty">Waiting for swarm data…</div>
+      </div>
+      <div class="map-footer">
+        <div class="legend">
+          <span><i class="own"></i>Bot cells</span>
+          <span><i class="player"></i>Other players</span>
+          <span><i class="virus"></i>Viruses</span>
+          <span><i class="eject"></i>Ejected mass</span>
+          <span><i class="food"></i>Food</span>
+          <span><i class="view"></i>Viewport</span>
+        </div>
+        <div class="map-readout" id="mapReadout">—</div>
+      </div>
+    </section>
+
+    <aside class="panel roster-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Bots</h2>
+          <p id="rosterSub">Select a bot to follow</p>
+        </div>
+      </div>
+      <form class="feed-control" id="feedControl" hidden>
+        <label class="chk"><input id="feedEnabled" type="checkbox">Enable feeding</label>
+        <label for="feedMode">Mode</label>
+        <select id="feedMode" disabled>
+          <option value="encounter-eject">Eject on sight</option>
+          <option value="encounter-ram">Ram on sight</option>
+        </select>
+        <label>Target nickname <input id="feedTarget" type="text" maxlength="128" autocomplete="off"></label>
+        <button id="applyFeed" type="submit">Apply</button>
+        <span class="feed-feedback" id="feedFeedback" role="status"></span>
+      </form>
+      <div class="roster-head">
+        <span>AGENT</span><span>MASS</span><span>PEAK</span><span>STATE</span><span>CELLS</span><span>EJECT</span>
+      </div>
+      <div class="roster" id="roster"><div class="empty-roster">Waiting for swarm data…</div></div>
+      <div class="selected-strip" id="selectedStrip">No bot selected</div>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <span id="footInfo">WS /ws · live push · 127.0.0.1</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const PALETTE = ['#39d5ff','#a6ff5f','#ff7ab6','#ffc857','#9d8cff','#ff8a5c','#43e6c2','#d08cff','#f4a261','#6ee7b7','#60a5fa','#f472b6','#facc15','#4ade80','#fb7185','#c4b5fd'];
+  const agentColors = [...PALETTE];
+  const STATE_LABEL = {
+    roam:'Roaming', feed:'Foraging', hunt:'Hunting', flee:'Fleeing', escape:'Escaping', split:'Splitting',
+    stage:'Staging', lure:'Luring', hide:'Hiding', pour:'Pouring', pop:'Virus split', bait:'Baiting',
+    aiming:'Aiming', burst:'Burst', backoff:'Backing off', approach:'Approaching', evade:'Evading', ram:'Ramming',
+    ram_wait_size:'Target too small',
+  };
+  const ROLE_LABEL = {
+    main:'Main', grow:'Growing', consolidate:'Merging', approach:'Approaching', deliver:'Feeding', spent:'Spent',
+    respawn:'Respawning', offline:'Offline', reconnect:'Reconnecting', solo:'Solo', ram:'Ramming', encounter:'Feeding', encounter_ram:'Ramming'
+  };
+
+  const canvas = $('map');
+  const ctx = canvas.getContext('2d');
+  const roster = $('roster');
+  let rosterRows = new Map();
+  let lastPanelUpdate = -Infinity;
+  let snapshot = null;
+  let selectedId = null;
+  let followMode = false;
+  let showFood = true;
+  let showPlayers = true;
+  let showView = true;
+  let drawQueued = false;
+  let ws = null;
+  let reconnectTimer = null;
+  let frameTimes = [];
+  let measuredFps = 0;
+  let pendingSnapshot = null;
+  let snapshotQueued = false;
+  let everLive = false;
+  let failures = 0;
+  let subscribedFollowId;
+  let mapHitArea = null;
+  let telemetryLive = false;
+  let feedSettings = null;
+  let modePending = false;
+  let startPending = false;
+  let stopPending = false;
+  let startError = '';
+  const hitTargets = [];
+
+  const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const num = (value, fallback = 0) => Number.isFinite(Number(value)) ? Number(value) : fallback;
+  const fmt = (value, digits = 0) => num(value).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: digits });
+  const fmtCoord = (value) => Math.round(num(value)).toLocaleString('en-US');
+  const clamp = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
+
+  function hslToHex(h, s, l) {
+    s /= 100; l /= 100;
+    const k = (n) => (n + h / 30) % 12;
+    const a = s * Math.min(l, 1 - l);
+    const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    const to = (x) => Math.round(x * 255).toString(16).padStart(2, '0');
+    return '#' + to(f(0)) + to(f(8)) + to(f(4));
+  }
+  function colorForIndex(index) {
+    return agentColors[index] ??= hslToHex((index * 137.508 + 18) % 360, 78, 66);
+  }
+  function hexToRgb(hex) {
+    const clean = String(hex || '').replace('#', '');
+    const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean.padEnd(6, '0').slice(0, 6);
+    const value = parseInt(full, 16);
+    return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+  }
+  function rgba(hex, alpha) {
+    const [r, g, b] = hexToRgb(hex);
+    return `rgba(${r},${g},${b},${alpha})`;
+  }
+  function cellHex(cell) {
+    const value = (Number(cell && cell.color) || 0) & 0xffffff;
+    return '#' + value.toString(16).padStart(6, '0');
+  }
+  function stateLabel(state) { return STATE_LABEL[state] || state || '—'; }
+  function roleLabel(role) { return ROLE_LABEL[role] || role || '—'; }
+  function fmtUptime(ms) {
+    const total = Math.max(0, Math.floor(ms / 1000));
+    const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+    return h > 0 ? `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}` : `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+
+  function setLive(ok) {
+    telemetryLive = ok;
+    updateFormControls();
+    const pill = $('livePill');
+    pill.classList.toggle('off', !ok);
+    pill.classList.toggle('on', ok);
+    if (ok) {
+      const rate = measuredFps > 0 ? measuredFps.toFixed(1) : '—';
+      $('liveText').textContent = `LIVE · WS ${rate} FPS`;
+    } else {
+      $('liveText').textContent = everLive ? 'STALE · WS Reconnecting' : 'CONNECTING · WS';
+    }
+  }
+
+  function noteFrame() {
+    const now = performance.now();
+    frameTimes.push(now);
+    while (frameTimes.length && now - frameTimes[0] > 1000) frameTimes.shift();
+    if (frameTimes.length >= 2) {
+      const span = frameTimes[frameTimes.length - 1] - frameTimes[0];
+      if (span > 0) measuredFps = ((frameTimes.length - 1) * 1000) / span;
+    }
+  }
+
+  function queueSnapshot(data) {
+    pendingSnapshot = data;
+    if (snapshotQueued) return;
+    snapshotQueued = true;
+    requestAnimationFrame(() => {
+      snapshotQueued = false;
+      const next = pendingSnapshot;
+      pendingSnapshot = null;
+      if (!next) return;
+      setLive(true);
+      applySnapshot(next);
+    });
+  }
+
+  function applySnapshot(next) {
+    const rosterChanged = !snapshot || snapshot.startedAt !== next.startedAt
+      || snapshot.agents.length !== next.agents.length
+      || snapshot.agents.some((agent, index) => agent.id !== next.agents[index].id);
+    if (!snapshot || snapshot.runtimeStartedAt !== next.runtimeStartedAt) {
+      feedSettings = null;
+      $('botCount').value = next.agentCount || 1;
+    }
+    if (next.running && snapshot?.startedAt !== next.startedAt) $('botCount').value = next.agentCount;
+    if (next.running && !snapshot?.running) startError = '';
+    if (!next.running) stopPending = false;
+    snapshot = next;
+    everLive = true;
+    const agents = Array.isArray(next.agents) ? next.agents : [];
+    if (!selectedId || !agents.some((a) => a.id === selectedId)) {
+      selectedId = agents.length ? agents[0].id : null;
+      if (!selectedId) followMode = false;
+    }
+    const now = performance.now();
+    if (rosterChanged || now - lastPanelUpdate >= 100) {
+      lastPanelUpdate = now;
+      renderHeader();
+      renderStats();
+      renderRoster();
+    }
+    applyFeedSettings(next.feedSettings);
+    updateFormControls();
+    updateControls();
+    requestDraw();
+  }
+
+  function applyFeedSettings(settings) {
+    if (!settings || (feedSettings && settings.revision <= feedSettings.revision)) return;
+    feedSettings = settings;
+    $('feedControl').hidden = false;
+    $('feedMode').value = settings.mode;
+    $('feedEnabled').checked = settings.enabled;
+    $('feedTarget').value = settings.target;
+    $('feedFeedback').textContent = settings.enabled ? 'Enabled' : 'Disabled';
+  }
+
+  function updateFormControls() {
+    for (const id of ['feedMode', 'feedEnabled', 'feedTarget', 'applyFeed']) {
+      $(id).disabled = !telemetryLive || modePending;
+    }
+    $('launchForm').hidden = !snapshot?.startAvailable;
+    $('startRun').disabled = !telemetryLive || startPending || snapshot?.running;
+    $('stopRun').disabled = !telemetryLive || !snapshot?.running || stopPending;
+    $('arenaUrl').disabled = startPending || snapshot?.running;
+    $('botCount').disabled = startPending || snapshot?.running;
+    $('runFeedback').textContent = startError || snapshot?.runError
+      || (stopPending ? 'Stopping…' : startPending ? 'Starting…'
+        : snapshot?.running ? 'Running' : snapshot?.endpoint ? 'Finished' : '');
+  }
+
+  async function postControl(path, params) {
+    const response = await fetch(`${path}?${new URLSearchParams(params)}`, {
+      method: 'POST',
+      headers: { 'X-Swarm-Dashboard': '1' },
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+    return data;
+  }
+
+  $('feedEnabled').addEventListener('change', () => $('feedControl').requestSubmit());
+
+  $('feedControl').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!telemetryLive || modePending || !feedSettings) return;
+    modePending = true;
+    updateFormControls();
+    $('feedFeedback').textContent = 'Applying…';
+    try {
+      const data = await postControl(`/api/feed-mode/${encodeURIComponent($('feedMode').value)}`, {
+        enabled: $('feedEnabled').checked,
+        name: $('feedTarget').value,
+      });
+      applyFeedSettings(data);
+      $('feedFeedback').textContent = data.enabled ? 'Enabled' : 'Disabled';
+    } catch (error) {
+      $('feedFeedback').textContent = error.message;
+    } finally {
+      modePending = false;
+      updateFormControls();
+    }
+  });
+
+  $('launchForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!telemetryLive || startPending || snapshot?.running) return;
+    startPending = true;
+    startError = '';
+    updateFormControls();
+    try {
+      await postControl('/api/start', { url: $('arenaUrl').value, count: $('botCount').value });
+    } catch (error) {
+      startError = error.message;
+    } finally {
+      startPending = false;
+      updateFormControls();
+    }
+  });
+
+  $('stopRun').addEventListener('click', async () => {
+    if (!telemetryLive || !snapshot?.running || stopPending) return;
+    stopPending = true;
+    startError = '';
+    updateFormControls();
+    try {
+      await postControl('/api/stop', {});
+    } catch (error) {
+      stopPending = false;
+      startError = error.message;
+      updateFormControls();
+    }
+  });
+
+  function renderHeader() {
+    if (!snapshot) return;
+    const now = num(snapshot.now, Date.now());
+    const started = num(snapshot.startedAt, now);
+    $('uptime').textContent = fmtUptime(now - started);
+    $('goalMass').textContent = fmt(snapshot.goalMass, 0);
+    const endpoint = String(snapshot.endpoint || '').replace(/^wss?:\/\//, '');
+    $('endpoint').textContent = endpoint || '—';
+    $('endpoint').title = snapshot.endpoint || '';
+    const settings = snapshot.feedSettings;
+    $('rosterSub').textContent = settings?.enabled
+      ? (settings.mode === 'encounter-ram' ? `Ramming toward ${settings.target} on sight`
+        : `Feeding ${settings.target} on sight · 60 mass reserve`)
+      : 'Solo play · Select a bot to follow';
+    $('footInfo').textContent = `WS /ws · live push · v${snapshot.version || '1.0.0'}`;
+  }
+
+  function renderStats() {
+    const agents = (snapshot && snapshot.agents) || [];
+    const connected = agents.filter((a) => a.connected).length;
+    const alive = agents.filter((a) => a.alive).length;
+    const totalMass = agents.reduce((sum, a) => sum + num(a.mass), 0);
+    const best = agents.reduce((bestValue, a) => Math.max(bestValue, num(a.score)), 0);
+    const ejects = agents.reduce((sum, a) => sum + num(a.ejects), 0);
+    const splits = agents.reduce((sum, a) => sum + num(a.splits), 0);
+    $('statConnected').textContent = `${connected} / ${agents.length}`;
+    $('statAlive').textContent = `${alive} / ${agents.length}`;
+    $('statMass').textContent = fmt(totalMass, 0);
+    $('statBest').textContent = fmt(best, 0);
+    $('statActions').textContent = `${fmt(ejects, 0)} / ${fmt(splits, 0)}`;
+  }
+
+  function renderRoster() {
+    const agents = (snapshot && snapshot.agents) || [];
+    const goal = Math.max(1, num(snapshot && snapshot.goalMass, 300));
+    if (!agents.length || rosterRows.size !== agents.length || agents.some((agent) => !rosterRows.has(agent.id))) {
+      rosterRows = new Map();
+      roster.replaceChildren();
+      for (const [index, agent] of agents.entries()) {
+        const row = document.createElement('article');
+        row.style.setProperty('--ac', colorForIndex(index));
+        row.dataset.id = agent.id;
+        row.innerHTML = '<div class="who"><span class="adot"></span><span class="aid"></span><span class="aname"></span></div>'
+          + '<div class="mass"></div><div class="peak"></div><div><span class="state"></span></div>'
+          + '<div class="num"></div><div class="num"></div><div class="row-progress"><i></i></div>';
+        const [id, name, mass, peak, badge, cells, ejects, progress] =
+          row.querySelectorAll('.aid, .aname, .mass, .peak, .state, .num, .row-progress i');
+        id.textContent = agent.id;
+        rosterRows.set(agent.id, { row, name, mass, peak, badge, cells, ejects, progress });
+        roster.append(row);
+      }
+      if (!agents.length) roster.innerHTML = '<div class="empty-roster">No bot data</div>';
+    }
+    agents.forEach((agent) => {
+      const fields = rosterRows.get(agent.id);
+      const previous = fields.previous;
+      const selected = agent.id === selectedId;
+      if (previous && selected === fields.selected && goal === fields.goal && snapshot.autoFeed === fields.autoFeed
+          && agent.mass === previous.mass && agent.score === previous.score && agent.alive === previous.alive
+          && agent.connected === previous.connected && agent.name === previous.name && agent.state === previous.state
+          && agent.role === previous.role && agent.cells === previous.cells && agent.ejects === previous.ejects) return;
+      fields.previous = agent;
+      fields.selected = selected;
+      fields.goal = goal;
+      fields.autoFeed = snapshot.autoFeed;
+      const mass = num(agent.mass);
+      const peak = Math.max(num(agent.score), mass);
+      const pct = clamp((mass / goal) * 100, 0, 100);
+      const reached = mass >= goal;
+      const state = String(agent.state || 'roam');
+      const role = String(agent.role || 'solo');
+      const roleActive = snapshot.autoFeed === true && role !== 'solo';
+      const badgeKey = agent.connected ? (roleActive ? role : state) : (role === 'reconnect' ? role : 'offline');
+      const badgeLabel = agent.connected ? stateLabel(state) : roleLabel(badgeKey);
+      const classes = ['agent-row'];
+      if (selected) classes.push('selected');
+      if (!agent.connected) classes.push('offline');
+      if (!agent.alive) classes.push('dead');
+      if (reached) classes.push('reached');
+      fields.row.className = classes.join(' ');
+      fields.row.title = `${agent.id} ${agent.name || 'Unnamed'} · ${fmt(mass, 1)} / ${fmt(goal, 0)} mass · peak ${fmt(peak, 1)} · role ${role} · state ${state}`;
+      fields.name.textContent = agent.name || 'Unnamed';
+      fields.mass.textContent = fmt(mass);
+      fields.peak.textContent = fmt(peak);
+      fields.badge.dataset.state = badgeKey;
+      fields.badge.textContent = badgeLabel;
+      fields.cells.textContent = fmt(agent.cells);
+      fields.ejects.textContent = fmt(agent.ejects);
+      fields.progress.style.width = `${pct.toFixed(1)}%`;
+    });
+    renderSelectedStrip();
+  }
+
+  function renderSelectedStrip() {
+    const strip = $('selectedStrip');
+    const agents = (snapshot && snapshot.agents) || [];
+    const index = agents.findIndex((a) => a.id === selectedId);
+    if (index < 0) {
+      strip.textContent = 'No bot selected';
+      return;
+    }
+    const agent = agents[index];
+    const color = colorForIndex(index);
+    const parts = [
+      `<b style="color:${color}">${esc(agent.id)}</b>`,
+      esc(agent.name || 'Unnamed'),
+    ];
+    if (snapshot && snapshot.autoFeed) {
+      parts.push(`role <b>${esc(roleLabel(agent.role))}</b>`, `state <b>${esc(stateLabel(agent.state))}</b>`);
+      parts.push(`Feeding ejects <b>${fmt(agent.deliveryEjects, 0)}</b>`);
+    }
+    if (agent.view) parts.push(`Position x <b>${fmtCoord(agent.view.x)}</b> y <b>${fmtCoord(agent.view.y)}</b>`);
+    parts.push(`cells <b>${fmt(agent.cells, 0)}</b>`, `split <b>${fmt(agent.splits, 0)}</b>`, `respawn <b>${fmt(agent.respawns, 0)}</b>`, `errors <b>${fmt(agent.errors, 0)}</b>`);
+    if (agent.blocked) parts.push(`<span class="bad">Blocked: ${esc(agent.blocked)}</span>`);
+    if (agent.lastError) parts.push(`<span class="bad">${esc(agent.lastError)}</span>`);
+    strip.innerHTML = parts.join('<span class="sep">·</span>');
+  }
+
+  function updateControls() {
+    $('btnGlobal').classList.toggle('active', !followMode);
+    $('btnFollow').classList.toggle('active', followMode);
+    $('btnFollow').textContent = selectedId ? `Following ${selectedId}` : 'Follow selection';
+    $('btnFollow').disabled = !selectedId;
+    syncFollowSubscription();
+  }
+
+  function syncFollowSubscription() {
+    if (ws?.readyState !== WebSocket.OPEN) return;
+    const followId = selectedId;
+    if (subscribedFollowId === followId) return;
+    ws.send(`follow:${followId || ''}`);
+    subscribedFollowId = followId;
+  }
+
+  function requestDraw() {
+    if (drawQueued) return;
+    drawQueued = true;
+    requestAnimationFrame(() => {
+      drawQueued = false;
+      draw();
+    });
+  }
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const width = Math.max(1, Math.round(canvas.clientWidth * dpr));
+    const height = Math.max(1, Math.round(canvas.clientHeight * dpr));
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    requestDraw();
+  }
+
+  function largestBounds(agents) {
+    let best = null, bestArea = 0;
+    for (const agent of agents) {
+      const b = agent.bounds;
+      if (!b || ![b.minX, b.minY, b.maxX, b.maxY].every(Number.isFinite)) continue;
+      const width = b.maxX - b.minX, height = b.maxY - b.minY;
+      if (width <= 0 || height <= 0) continue;
+      const area = width * height;
+      if (area > bestArea) { bestArea = area; best = b; }
+    }
+    return best;
+  }
+
+  function fallbackBounds(agents) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const agent of agents) {
+      for (const group of [agent.owned, agent.players, agent.viruses, agent.ejected, agent.food]) {
+        if (!Array.isArray(group)) continue;
+        for (const cell of group) {
+          if (!Number.isFinite(cell.x) || !Number.isFinite(cell.y)) continue;
+          minX = Math.min(minX, cell.x); maxX = Math.max(maxX, cell.x);
+          minY = Math.min(minY, cell.y); maxY = Math.max(maxY, cell.y);
+        }
+      }
+    }
+    if (!Number.isFinite(minX) || !Number.isFinite(minY)) return null;
+    const pad = Math.max(maxX - minX, maxY - minY, 200) * 0.12;
+    return { minX: minX - pad, minY: minY - pad, maxX: maxX + pad, maxY: maxY + pad };
+  }
+
+  function viewportBounds(view) {
+    if (!view || !Number.isFinite(view.x) || !Number.isFinite(view.y)
+        || num(view.ratio) <= 0 || num(view.width) <= 0 || num(view.height) <= 0) return null;
+    const w = view.width / view.ratio;
+    const h = view.height / view.ratio;
+    return { minX: view.x - w / 2, minY: view.y - h / 2, maxX: view.x + w / 2, maxY: view.y + h / 2 };
+  }
+
+  function visibleCells(agents) {
+    // Merge every connected bot's observation. Cell ids are arena-global, so
+    // the same cell seen by several bots is drawn once, using the freshest
+    // observation. Bot-owned cells are drawn from their owners and excluded
+    // here by id, never by name, so a real player sharing a bot nickname
+    // stays visible.
+    const ownedIds = new Set();
+    let ownedCount = 0;
+    for (const agent of agents) {
+      for (const cell of agent.owned || []) {
+        if (!ownedIds.has(cell.id)) ownedCount += 1;
+        ownedIds.add(cell.id);
+      }
+    }
+    const byLayer = { food: new Map(), ejected: new Map(), viruses: new Map(), players: new Map() };
+    const ordered = [...agents]
+      .filter((agent) => agent.connected)
+      .sort((a, b) => num(a.observedAt) - num(b.observedAt));
+    for (const agent of ordered) {
+      for (const layer of Object.keys(byLayer)) {
+        for (const cell of agent[layer] || []) {
+          if (ownedIds.has(cell.id)) continue;
+          if (!Number.isFinite(cell.x) || !Number.isFinite(cell.y) || !Number.isFinite(cell.size)) continue;
+          byLayer[layer].set(cell.id, cell);
+        }
+      }
+    }
+    const cap = (cells, limit) => {
+      if (cells.length <= limit) return cells;
+      const stride = cells.length / limit;
+      const out = new Array(limit);
+      for (let i = 0; i < limit; i++) out[i] = cells[Math.floor(i * stride)];
+      return out;
+    };
+    const cells = {
+      food: cap([...byLayer.food.values()], 2048),
+      ejected: cap([...byLayer.ejected.values()], 1024),
+      viruses: cap([...byLayer.viruses.values()], 512),
+      players: cap([...byLayer.players.values()], 1024),
+    };
+    const count = ownedCount + cells.food.length + cells.ejected.length
+      + cells.viruses.length + cells.players.length;
+    return { ...cells, count };
+  }
+
+  function fitBounds(bounds, width, height, pad) {
+    const bw = Math.max(1, bounds.maxX - bounds.minX);
+    const bh = Math.max(1, bounds.maxY - bounds.minY);
+    const scale = Math.max(0.00001, Math.min((width - pad * 2) / bw, (height - pad * 2) / bh));
+    return {
+      scale,
+      tx: (width - bw * scale) / 2 - bounds.minX * scale,
+      ty: (height - bh * scale) / 2 - bounds.minY * scale,
+    };
+  }
+
+  function niceStep(raw) {
+    if (!(raw > 0)) return 1000;
+    const exp = Math.pow(10, Math.floor(Math.log10(raw)));
+    const f = raw / exp;
+    const nice = f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10;
+    return nice * exp;
+  }
+
+  function roundRectPath(x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    if (ctx.roundRect) { ctx.roundRect(x, y, w, h, radius); return; }
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + w, y, x + w, y + h, radius);
+    ctx.arcTo(x + w, y + h, x, y + h, radius);
+    ctx.arcTo(x, y + h, x, y, radius);
+    ctx.arcTo(x, y, x + w, y, radius);
+    ctx.closePath();
+  }
+
+  function drawAgentTag(text, x, y, color) {
+    ctx.save();
+    ctx.font = '700 10px Consolas, monospace';
+    const width = ctx.measureText(text).width + 9;
+    const left = clamp(x - width / 2, 3, canvas.clientWidth - width - 3);
+    const top = clamp(y - 17, 3, canvas.clientHeight - 17);
+    ctx.fillStyle = 'rgba(4,9,16,.82)';
+    roundRectPath(left, top, width, 15, 4);
+    ctx.fill();
+    ctx.strokeStyle = rgba(color, 0.55);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, left + width / 2, top + 7.5);
+    ctx.restore();
+  }
+
+  function draw() {
+    const W = canvas.clientWidth;
+    const H = canvas.clientHeight;
+    if (W < 2 || H < 2) return;
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#070d17';
+    ctx.fillRect(0, 0, W, H);
+    hitTargets.length = 0;
+    mapHitArea = null;
+    const emptyEl = $('mapEmpty');
+
+    if (!snapshot) {
+      emptyEl.hidden = false;
+      emptyEl.textContent = everLive ? 'Waiting for the next update…' : 'Waiting for swarm data…';
+      $('mapSub').textContent = 'Waiting for swarm data…';
+      $('mapReadout').textContent = '—';
+      return;
+    }
+    const agents = snapshot.agents || [];
+    const selected = agents.find((agent) => agent.id === selectedId);
+    const reference = largestBounds(agents);
+    const following = followMode ? viewportBounds(selected?.view) : null;
+    const knownBounds = following || reference;
+    const bounds = knownBounds || fallbackBounds(agents);
+    if (!bounds) {
+      emptyEl.hidden = false;
+      emptyEl.textContent = snapshot.startAvailable && !snapshot.running && !snapshot.endpoint
+        ? 'Enter the WebSocket URL and press Start' : followMode ? `Waiting for ${selectedId} viewport…`
+        : (agents.length ? 'Waiting for map boundaries…' : 'No bots yet');
+      $('mapSub').textContent = emptyEl.textContent;
+      $('mapReadout').textContent = '—';
+      return;
+    }
+    emptyEl.hidden = true;
+
+    const pad = Math.max(4, Math.min(24, W / 4, H / 4));
+    const transform = fitBounds(bounds, W, H, pad);
+    const scale = transform.scale, tx = transform.tx, ty = transform.ty;
+    const bx0 = bounds.minX * scale + tx, by0 = bounds.minY * scale + ty;
+    const bw = (bounds.maxX - bounds.minX) * scale, bh = (bounds.maxY - bounds.minY) * scale;
+    mapHitArea = { x: bx0, y: by0, width: bw, height: bh };
+    const sx = (x) => num(x) * scale + tx;
+    const sy = (y) => num(y) * scale + ty;
+    const inView = (x, y, margin) =>
+      x >= bx0 - margin && x <= bx0 + bw + margin && y >= by0 - margin && y <= by0 + bh + margin;
+    const visible = visibleCells(agents);
+    const ownedCells = (agent) => agent.owned || [];
+
+    // Map plate and grid.
+    ctx.save();
+    ctx.fillStyle = 'rgba(10,21,36,.92)';
+    ctx.fillRect(bx0, by0, bw, bh);
+    ctx.beginPath();
+    ctx.rect(bx0, by0, bw, bh);
+    ctx.clip();
+    const step = niceStep(Math.max(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY) / 8);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(67,111,155,.18)';
+    ctx.beginPath();
+    for (let gx = Math.ceil(bounds.minX / step) * step; gx <= bounds.maxX; gx += step) {
+      const px = Math.round(sx(gx)) + 0.5;
+      ctx.moveTo(px, by0); ctx.lineTo(px, by0 + bh);
+    }
+    for (let gy = Math.ceil(bounds.minY / step) * step; gy <= bounds.maxY; gy += step) {
+      const py = Math.round(sy(gy)) + 0.5;
+      ctx.moveTo(bx0, py); ctx.lineTo(bx0 + bw, py);
+    }
+    ctx.stroke();
+
+    // Viewport rectangles.
+    if (showView) {
+      agents.forEach((agent, index) => {
+        if (snapshot.sampledMap && agent.id !== selectedId) return;
+        const view = agent.view;
+        const rect = viewportBounds(view);
+        if (!rect) return;
+        if (following && agent.id === selectedId) return;
+        const color = colorForIndex(index);
+        const vw = (rect.maxX - rect.minX) * scale;
+        const vh = (rect.maxY - rect.minY) * scale;
+        const x = sx(rect.minX), y = sy(rect.minY);
+        if (x > bx0 + bw || y > by0 + bh || x + vw < bx0 || y + vh < by0) return;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = agent.id === selectedId ? 0.52 : 0.15;
+        ctx.lineWidth = agent.id === selectedId ? 1.4 : 1;
+        ctx.setLineDash(agent.id === selectedId ? [] : [4, 4]);
+        ctx.strokeRect(x + 0.5, y + 0.5, vw, vh);
+        ctx.restore();
+      });
+    }
+
+    // Food. Batched into one path per color, or a single color when there
+    // is too much of it for per-color grouping to pay off.
+    if (showFood) {
+      const radiusOf = (cell) => clamp(num(cell.size) * scale * 0.8, 1.05, 4);
+      if (visible.food.length > 1200) {
+        ctx.fillStyle = 'rgba(99,227,255,.56)';
+        ctx.beginPath();
+        for (const cell of visible.food) {
+          const x = sx(cell.x), y = sy(cell.y);
+          if (!inView(x, y, 4)) continue;
+          const radius = radiusOf(cell);
+          ctx.moveTo(x + radius, y);
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
+        }
+        ctx.fill();
+      } else {
+        const byColor = new Map();
+        for (const cell of visible.food) {
+          const x = sx(cell.x), y = sy(cell.y);
+          if (!inView(x, y, 4)) continue;
+          let color = cellHex(cell);
+          if (color === '#ffffff' || color === '#000000') color = '#63e3ff';
+          let group = byColor.get(color);
+          if (!group) { group = []; byColor.set(color, group); }
+          group.push([x, y, radiusOf(cell)]);
+        }
+        for (const [color, group] of byColor) {
+          ctx.fillStyle = rgba(color, 0.56);
+          ctx.beginPath();
+          for (const [x, y, radius] of group) {
+            ctx.moveTo(x + radius, y);
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+          }
+          ctx.fill();
+        }
+      }
+    }
+
+    // Ejected mass, one batched path.
+    ctx.fillStyle = 'rgba(255,200,87,.28)';
+    ctx.strokeStyle = 'rgba(255,211,120,.78)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (const cell of visible.ejected) {
+      const x = sx(cell.x), y = sy(cell.y);
+      const radius = Math.max(2.1, num(cell.size) * scale);
+      if (!inView(x, y, radius)) continue;
+      ctx.moveTo(x + radius, y);
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+    }
+    ctx.fill();
+    ctx.stroke();
+
+    // Viruses, one batched path.
+    ctx.fillStyle = 'rgba(84,242,154,.16)';
+    ctx.strokeStyle = 'rgba(104,255,168,.82)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    for (const cell of visible.viruses) {
+      const x = sx(cell.x), y = sy(cell.y);
+      const radius = Math.max(3.2, num(cell.size) * scale);
+      if (!inView(x, y, radius)) continue;
+      ctx.moveTo(x + radius, y);
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+    }
+    ctx.fill();
+    ctx.stroke();
+
+    // Other players, one batched path plus labels for large cells.
+    if (showPlayers) {
+      ctx.fillStyle = 'rgba(255,99,112,.14)';
+      ctx.strokeStyle = 'rgba(255,123,134,.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      const labels = [];
+      const seenNames = new Set();
+      for (const cell of visible.players) {
+        const x = sx(cell.x), y = sy(cell.y);
+        const radius = Math.max(1.15, num(cell.size) * scale);
+        if (!inView(x, y, radius)) continue;
+        ctx.moveTo(x + radius, y);
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        if (radius >= 13 && cell.name && !seenNames.has(cell.name)) {
+          seenNames.add(cell.name);
+          labels.push([String(cell.name).slice(0, 14), x, y]);
+        }
+      }
+      ctx.fill();
+      ctx.stroke();
+      if (labels.length) {
+        ctx.save();
+        ctx.font = '600 10px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.strokeStyle = 'rgba(3,8,14,.86)';
+        ctx.lineWidth = 3;
+        ctx.fillStyle = 'rgba(255,196,201,.9)';
+        for (const [label, x, y] of labels) {
+          ctx.strokeText(label, x, y);
+          ctx.fillText(label, x, y);
+        }
+        ctx.restore();
+      }
+    }
+
+    // Owned cells, one batched path per agent. Shadow is only for the
+    // selected agent because shadowBlur is the priciest canvas state here.
+    agents.forEach((agent, index) => {
+      const cells = ownedCells(agent);
+      if (!cells.length) return;
+      const color = colorForIndex(index);
+      const isSelected = agent.id === selectedId;
+      const dim = selectedId && !isSelected;
+      ctx.save();
+      ctx.globalAlpha = dim ? 0.56 : 1;
+      if (isSelected) {
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 15;
+      }
+      ctx.fillStyle = rgba(color, isSelected ? 0.3 : 0.22);
+      ctx.strokeStyle = rgba(color, isSelected ? 1 : 0.86);
+      ctx.lineWidth = isSelected ? 2.2 : 1.5;
+      ctx.beginPath();
+      for (const cell of cells) {
+        const x = sx(cell.x), y = sy(cell.y);
+        const radius = Math.max(2.4, num(cell.size) * scale);
+        if (!inView(x, y, radius)) continue;
+        ctx.moveTo(x + radius, y);
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        hitTargets.push({ x, y, r: Math.max(radius + 5, 12), id: agent.id });
+      }
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // Agent tags at the size-weighted centroid of each agent's owned cells.
+    agents.forEach((agent, index) => {
+      if (snapshot.sampledMap && agent.id !== selectedId) return;
+      const cells = ownedCells(agent);
+      if (!cells.length) return;
+      let weight = 0, cx = 0, cy = 0;
+      for (const cell of cells) {
+        const w = Math.max(1, num(cell.size) * num(cell.size));
+        weight += w; cx += num(cell.x) * w; cy += num(cell.y) * w;
+      }
+      const x = sx(cx / weight), y = sy(cy / weight);
+      if (!inView(x, y, 30)) return;
+      const color = colorForIndex(index);
+      const isSelected = agent.id === selectedId;
+      drawAgentTag(agent.id, x, y - 4, color);
+      if (isSelected) {
+        ctx.save();
+        ctx.strokeStyle = rgba(color, 0.5);
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 4]);
+        ctx.beginPath();
+        ctx.arc(x, y, Math.max(13, num(cells[0].size) * scale + 6), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    });
+
+    ctx.restore();
+
+    // Map frame.
+    ctx.strokeStyle = 'rgba(82,145,199,.48)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(bx0 + 0.5, by0 + 0.5, bw, bh);
+
+    const width = bounds.maxX - bounds.minX, height = bounds.maxY - bounds.minY;
+    const detail = snapshot.sampledMap && !following ? ' · Sampled view' : '';
+    if (following) {
+      $('mapSub').textContent = `Following ${selectedId} · Viewport ${fmtCoord(width)} × ${fmtCoord(height)} units · ${agents.length} agents${detail}`;
+    } else {
+      const mode = followMode ? `Waiting for ${selectedId} viewport` : (knownBounds ? 'World map' : 'Visible area');
+      $('mapSub').textContent = `${mode} · ${fmtCoord(width)} × ${fmtCoord(height)} · ${agents.length} agents · ${fmt(visible.count)} cells${detail}`;
+    }
+    $('mapReadout').textContent = `X ${fmtCoord(bounds.minX)}…${fmtCoord(bounds.maxX)} · Y ${fmtCoord(bounds.minY)}…${fmtCoord(bounds.maxY)}`;
+  }
+
+  function connectTelemetry() {
+    clearTimeout(reconnectTimer);
+    if (ws) {
+      const old = ws;
+      ws = null;
+      old.onclose = null;
+      try { old.close(); } catch {}
+    }
+    const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const socket = new WebSocket(`${protocol}//${location.host}/ws`);
+    ws = socket;
+    socket.onopen = () => {
+      if (ws !== socket) return;
+      frameTimes = [];
+      measuredFps = 0;
+      failures = 0;
+      subscribedFollowId = undefined;
+      syncFollowSubscription();
+    };
+    socket.onmessage = (event) => {
+      if (ws !== socket) return;
+      try {
+        const data = JSON.parse(event.data);
+        noteFrame();
+        failures = 0;
+        queueSnapshot(data);
+      } catch (err) {
+        console.warn('bad telemetry frame', err);
+      }
+    };
+    socket.onerror = () => {
+      if (ws === socket) {
+        try { socket.close(); } catch {}
+      }
+    };
+    socket.onclose = () => {
+      if (ws !== socket) return;
+      ws = null;
+      pendingSnapshot = null;
+      failures += 1;
+      setLive(false);
+      if (!everLive) {
+        $('mapEmpty').hidden = false;
+        $('mapEmpty').textContent = 'WebSocket unavailable. Reconnecting…';
+      }
+      if (everLive) requestDraw();
+      reconnectTimer = setTimeout(connectTelemetry, Math.min(2000, 300 + failures * 200));
+    };
+  }
+
+  $('roster').addEventListener('click', (event) => {
+    const row = event.target.closest('.agent-row');
+    if (!row || !snapshot) return;
+    selectedId = row.dataset.id || null;
+    renderRoster();
+    updateControls();
+    requestDraw();
+  });
+  $('btnGlobal').addEventListener('click', () => { followMode = false; updateControls(); requestDraw(); });
+  $('btnFollow').addEventListener('click', () => { if (selectedId) { followMode = true; updateControls(); requestDraw(); } });
+  $('showFood').addEventListener('change', (event) => { showFood = event.target.checked; requestDraw(); });
+  $('showPlayers').addEventListener('change', (event) => { showPlayers = event.target.checked; requestDraw(); });
+  $('showView').addEventListener('change', (event) => { showView = event.target.checked; requestDraw(); });
+  canvas.addEventListener('click', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left, y = event.clientY - rect.top;
+    if (!mapHitArea || x < mapHitArea.x || y < mapHitArea.y
+        || x > mapHitArea.x + mapHitArea.width || y > mapHitArea.y + mapHitArea.height) return;
+    let best = null, bestKey = null;
+    for (const target of hitTargets) {
+      const dist = Math.hypot(x - target.x, y - target.y);
+      if (dist > target.r) continue;
+      const key = [target.id === selectedId ? 0 : 1, target.r, dist];
+      if (!bestKey || key[0] < bestKey[0]
+          || (key[0] === bestKey[0] && (key[1] < bestKey[1]
+            || (key[1] === bestKey[1] && key[2] < bestKey[2])))) {
+        best = target;
+        bestKey = key;
+      }
+    }
+    if (best) {
+      selectedId = best.id;
+      renderRoster();
+      updateControls();
+      requestDraw();
+    }
+  });
+  window.addEventListener('resize', resizeCanvas);
+  if (window.ResizeObserver) new ResizeObserver(resizeCanvas).observe($('canvasWrap'));
+  resizeCanvas();
+  setLive(false);
+  connectTelemetry();
+})();
+</script>
+</body>
+</html>
